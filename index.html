@@ -9,12 +9,12 @@ body.night{background:radial-gradient(120% 90% at 50% 20%,#3a2340 0%,#1d1430 55%
 .stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:1400px;padding:12px}
 .book{position:relative;width:min(92vw,560px);aspect-ratio:10/7;transform-style:preserve-3d;transition:transform .25s ease-out;cursor:grab;touch-action:none}
 .page{position:absolute;top:0;width:50%;height:100%;overflow:hidden}
-.left{left:0;z-index:2;border-radius:10px 2px 2px 10px;background:linear-gradient(160deg,#fff7f3,#ffe9ec);box-shadow:inset -18px 0 30px rgba(160,60,80,.18)}
-.right{right:0;border-radius:2px 10px 10px 2px;background:linear-gradient(200deg,#fffaf5,#ffedf0);box-shadow:inset 18px 0 30px rgba(160,60,80,.18);padding:7% 8%}
-.cover{position:absolute;top:0;right:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.6s cubic-bezier(.6,.05,.25,1);z-index:5}
-.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:2px 10px 10px 2px;backface-visibility:hidden}
-.cover .back{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;border-radius:10px 2px 2px 10px;background:linear-gradient(160deg,#fff3f0,#ffdfe6);display:flex;align-items:center;justify-content:center;color:#b04a63;font-size:15px;letter-spacing:.3em;writing-mode:vertical-rl}
-.book.open .cover{transform:rotateY(-175deg);z-index:1}
+.left{left:0;border-radius:10px 2px 2px 10px;background:linear-gradient(160deg,#fff7f3,#ffe9ec);box-shadow:inset -18px 0 30px rgba(160,60,80,.18)}
+.right{right:0;border-radius:2px 10px 10px 2px;background:linear-gradient(160deg,#fff7f3,#ffe9ec);box-shadow:inset 18px 0 30px rgba(160,60,80,.18);padding:7% 8%}
+.cover{position:absolute;top:0;right:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.7,.3,1);z-index:5;will-change:transform}
+.cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:2px 10px 10px 2px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cover .back{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px 2px 2px 10px;background:linear-gradient(160deg,#fff7f3,#ffe9ec);box-shadow:inset -18px 0 30px rgba(160,60,80,.18);overflow:hidden}
+.book.open .cover{transform:rotateY(-180deg)}
 .book.closed .cover{transform:rotateY(0deg)}
 .photo{position:absolute;left:9%;top:8%;width:82%;aspect-ratio:1;object-fit:cover;border:6px solid #fffdf8;outline:1px solid #d9a441;box-shadow:0 10px 24px rgba(120,40,60,.28);transform:rotate(-2deg)}
 .cap{position:absolute;left:0;right:0;bottom:6%;text-align:center;color:#9a5a68;font-size:13px;letter-spacing:.2em}
@@ -51,11 +51,10 @@ body.night{background:radial-gradient(120% 90% at 50% 20%,#3a2340 0%,#1d1430 55%
 <canvas id="fx"></canvas>
 <div class="stage">
  <div class="book open" id="book">
-  <div class="page left"><div class="deco" id="decoL"></div><img class="photo" id="innerPhoto" alt="示例照片"><div class="cap">示例照片 · 正式版换你们的照片</div></div>
   <div class="page right"><div class="deco" id="decoR"></div><div class="to">亲爱的：</div>
    <div class="msg">想把这一年的心动都折进这张卡里，愿往后的每一个平凡日子，都有你陪我慢慢过。情人节快乐。</div>
    <div class="sign">永远爱你的<br>—— 大黄</div></div>
-  <div class="cover"><img id="coverImg" alt="贺卡封面"><div class="back">情人节快乐</div></div>
+  <div class="cover"><img id="coverImg" alt="贺卡封面"><div class="back"><div class="deco" id="decoL"></div><img class="photo" id="innerPhoto" alt="示例照片"><div class="cap">示例照片 · 正式版换你们的照片</div></div></div>
  </div>
  <div class="bar" id="bar"></div>
  <div class="hint">拖动卡片可以摆动 · 点封面小图换款 · 点卡片开合</div>
@@ -96,14 +95,14 @@ Object.keys(THEMES).forEach(k=>{
   im.onclick=()=>setTheme(k);bar.appendChild(im);
 });
 const tog=document.createElement('button');tog.className='btn ghost';tog.textContent='合上 / 打开';
-tog.onclick=()=>{book.classList.toggle('open');book.classList.toggle('closed');document.body.classList.toggle('night',book.classList.contains('open'))};
+let busy=false;tog.onclick=()=>{if(busy)return;busy=true;setTimeout(()=>busy=false,1050);book.classList.toggle('open');book.classList.toggle('closed');document.body.classList.toggle('night',book.classList.contains('open'))};
 bar.appendChild(tog);
 // drag sway
 let drag=null;
-book.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY}});
+book.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};book.style.transition='none'});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=(e.clientX-drag.x)/14,dy=(e.clientY-drag.y)/18;
   book.style.transform=`rotateY(${Math.max(-22,Math.min(22,dx))}deg) rotateX(${Math.max(-12,Math.min(12,-dy))}deg)`});
-addEventListener('pointerup',()=>{drag=null;book.style.transform=''});
+addEventListener('pointerup',()=>{drag=null;book.style.transition='';book.style.transform=''});
 // ritual
 if(!new URLSearchParams(location.search).has('ritual')){document.getElementById('ritual').classList.add('gone');setTimeout(()=>{book.classList.add('open');book.classList.remove('closed');document.body.classList.add('night');burst(5);},350);}
 document.getElementById('openBtn').onclick=()=>{
